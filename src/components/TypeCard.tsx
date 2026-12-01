@@ -13,9 +13,11 @@ export default function TypeCard({ type, variant = 'list', isSwitcher = false }:
     return (
       <div className={`relative rounded-2xl p-8 border border-luna-gold/30 overflow-hidden ${isLead ? 'bg-type-l' : 'bg-type-f'}`}>
         <div className="absolute inset-0 bg-gradient-to-br from-luna-gold/5 to-transparent pointer-events-none" />
-        <p className="text-luna-gold text-sm font-medium tracking-widest uppercase mb-2">{type.code}</p>
         <div className="text-6xl mb-4">{type.emoji}</div>
-        <h2 className="text-4xl font-bold text-luna-text font-serif mb-3">{type.name}</h2>
+        <div className="flex items-center gap-2 flex-wrap mb-3">
+          <h2 className="text-4xl font-bold text-luna-text font-serif">{type.name}</h2>
+          <span className="text-luna-gold text-sm font-cormorant border border-luna-gold/30 rounded px-2 py-0.5 self-end mb-1">{type.code}</span>
+        </div>
         <p className="text-luna-gold/90 text-sm font-medium italic leading-relaxed mb-4">「{type.detail.tagline}」</p>
         <div className="space-y-3">
           <div>
@@ -65,7 +67,7 @@ export default function TypeCard({ type, variant = 'list', isSwitcher = false }:
       <div className="flex items-center gap-3 mb-2">
         <span className="text-2xl">{type.emoji}</span>
         <div>
-          <span className="text-luna-gold text-xs font-mono">{type.code}</span>
+          <span className="text-luna-gold text-xs font-cormorant">{type.code}</span>
           <p className="text-luna-text font-semibold text-sm">{type.name}</p>
         </div>
         <span className="ml-auto text-luna-muted text-xs">{type.rarity}%</span>

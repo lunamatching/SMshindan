@@ -3,30 +3,39 @@
 @tailwind utilities;
 
 :root {
-  --luna-bg: #0d0117;
-  --luna-gold: #c9a84c;
+  --luna-bg: #f6f2f9;
+  --luna-gold: #7040b8;
+}
+
+html {
+  background-color: #f6f2f9;
 }
 
 body {
   background-color: var(--luna-bg);
-  color: #f5f0ff;
-  font-family: system-ui, -apple-system, sans-serif;
+  color: #201535;
+  font-family: var(--font-shippori), serif;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
 }
 
 .font-serif-ja {
-  font-family: Georgia, 'Noto Serif JP', 'Yu Mincho', serif;
+  font-family: var(--font-shippori), serif;
+}
+
+.font-cormorant {
+  font-family: var(--font-cormorant), serif;
 }
 
 /* スクロールバー */
 ::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: #0d0117; }
-::-webkit-scrollbar-thumb { background: #2a1245; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #c9a84c; }
+::-webkit-scrollbar-track { background: #f6f2f9; }
+::-webkit-scrollbar-thumb { background: #c8b8d8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #7040b8; }
 
 /* Gold shimmer animation */
 .shimmer {
-  background: linear-gradient(90deg, #c9a84c 0%, #f5d98b 50%, #c9a84c 100%);
+  background: linear-gradient(90deg, #7040b8 0%, #a07bc0 50%, #7040b8 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;

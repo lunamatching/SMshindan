@@ -1,56 +1,34 @@
-import { FETISH_TAG_CATEGORIES, getCategoryForTag } from '@/data/fetishTags'
+import { getCategoryForTag } from '@/data/fetishTags'
 
 interface Props {
   tags: string[]
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  '道具':     'bg-amber-900/40 border-amber-700/50 text-amber-300',
-  '感覚美学': 'bg-rose-900/40 border-rose-700/50 text-rose-300',
-  '羞恥':     'bg-purple-900/40 border-purple-700/50 text-purple-300',
-  'NTR':      'bg-indigo-900/40 border-indigo-700/50 text-indigo-300',
-}
-
-const CATEGORY_LABEL_COLORS: Record<string, string> = {
-  '道具':     'text-amber-400/70',
-  '感覚美学': 'text-rose-400/70',
-  '羞恥':     'text-purple-400/70',
-  'NTR':      'text-indigo-400/70',
+const CATEGORY_STYLE: Record<string, { bg: string; border: string; color: string }> = {
+  '道具':     { bg: 'rgba(154,120,64,0.1)',  border: 'rgba(154,120,64,0.35)',  color: '#9a7840' },
+  '感覚美学': { bg: 'rgba(180,80,110,0.08)', border: 'rgba(180,80,110,0.3)',   color: '#8a4060' },
+  '羞恥':     { bg: 'rgba(112,64,184,0.1)',  border: 'rgba(112,64,184,0.35)',  color: '#7040b8' },
+  'NTR':      { bg: 'rgba(100,105,160,0.1)', border: 'rgba(100,105,160,0.35)', color: '#6469a0' },
 }
 
 export default function FetishTagDisplay({ tags }: Props) {
   if (tags.length === 0) return null
 
-  // カテゴリ別にグループ化
-  const grouped: Record<string, string[]> = {}
-  for (const tag of tags) {
-    const category = getCategoryForTag(tag)
-    if (!grouped[category]) grouped[category] = []
-    grouped[category].push(tag)
-  }
-
-  const filledCategories = FETISH_TAG_CATEGORIES.filter((c) => grouped[c.label])
-
   return (
-    <div className="space-y-3">
-      <p className="text-luna-muted text-xs tracking-widest uppercase">Fetish Tags</p>
-      {filledCategories.map((c) => (
-        <div key={c.label} className="space-y-1.5">
-          <p className={`text-xs font-medium ${CATEGORY_LABEL_COLORS[c.label] ?? 'text-luna-muted'}`}>
-            {c.label}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {grouped[c.label].map((tag) => (
-              <span
-                key={tag}
-                className={`text-xs px-3 py-1 rounded-full border ${CATEGORY_COLORS[c.label] ?? 'bg-luna-card border-luna-border text-luna-muted'}`}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
+    <>
+      {tags.map((tag) => {
+        const category = getCategoryForTag(tag)
+        const s = CATEGORY_STYLE[category] ?? { bg: 'rgba(112,64,184,0.08)', border: 'rgba(112,64,184,0.3)', color: '#7040b8' }
+        return (
+          <span
+            key={tag}
+            className="text-base px-2.5 py-0.5 rounded-full"
+            style={{ background: s.bg, border: `1px solid ${s.border}`, color: s.color }}
+          >
+            {tag}
+          </span>
+        )
+      })}
+    </>
   )
 }

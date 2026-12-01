@@ -20,7 +20,7 @@ export default function LikertScale({ value, onChange }: Props) {
               w-full py-4 px-5 rounded-xl text-sm font-medium text-left
               border transition-all duration-200
               ${isSelected
-                ? 'bg-luna-gold/20 border-luna-gold text-luna-gold shadow-[0_0_16px_rgba(201,168,76,0.3)]'
+                ? 'bg-luna-gold/30 border-luna-gold text-luna-text shadow-[0_0_16px_rgba(112,64,184,0.3)]'
                 : 'bg-luna-card/50 border-luna-border text-luna-muted hover:border-luna-gold/50 hover:text-luna-text'
               }
             `}

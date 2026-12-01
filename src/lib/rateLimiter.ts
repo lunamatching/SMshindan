@@ -12,6 +12,8 @@ const WINDOW_MS = 60 * 60 * 1000 // 1時間
 const LIMITS: Record<string, number> = {
   'generate-profile': 5,  // 1時間に5回
   'save-email': 10,       // 1時間に10回
+  'save-result': 20,      // 1時間に20回
+  'save-feedback': 10,    // 1時間に10回
 }
 const DEFAULT_LIMIT = 5
 

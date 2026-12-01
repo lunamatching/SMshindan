@@ -1,4 +1,4 @@
-import { allQuestions, type Axis, type Direction } from '@/data/questions'
+import { allQuestions, type Axis, type Direction, type AxisQuestion } from '@/data/questions'
 import { diagnosisTypes, getTypeByCode } from '@/data/types'
 
 export type Answers = Record<string, number>
@@ -20,31 +20,53 @@ export interface DiagnosisResult {
   rarity: number
 }
 
+// SP軸：加算形式スコア変換（全く/あまり→0, どちらでも→0.5, まあ→2, とても→3）
+function spValueMap(v: number): number {
+  if (v <= -1) return 0
+  if (v === 0) return 0.5
+  if (v === 1) return 2
+  return 3
+}
+
 export function calculateResult(answers: Answers): DiagnosisResult {
   const axisScores: AxisScores = { L: 0, F: 0, M: 0, B: 0, D: 0, N: 0, S: 0, P: 0 }
 
-  // 軸設問のみ軸スコアに加算
-  // 正の回答 → 指定方向に加算、負の回答 → 反対方向に加算
-  // これにより各軸の両側が同じ最大値を持ち、比較が公平になる
+  // 軸設問のみ軸スコアに加算（SP軸は別途計算）
   const oppositeDir: Record<Direction, Direction> = {
     L: 'F', F: 'L', M: 'B', B: 'M', D: 'N', N: 'D', S: 'P', P: 'S',
   }
   for (const question of allQuestions) {
     if (question.kind === 'axis') {
+      if (question.axis === 'SP') continue  // SP軸は別途計算
       const score = answers[question.id] ?? 0
+      const weight = (question as AxisQuestion).weight ?? 1
       if (score > 0) {
-        axisScores[question.direction] += score
+        axisScores[question.direction] += score * weight
       } else if (score < 0) {
-        axisScores[oppositeDir[question.direction]] += Math.abs(score)
+        axisScores[oppositeDir[question.direction]] += Math.abs(score) * weight
       }
     }
   }
+
+  // SP軸：加算形式（P基点）6点以上でP判定
+  // SP軸の全設問 + FT8（NTR）もPスコアに加算
+  const spAxisIds = allQuestions
+    .filter(q => q.kind === 'axis' && (q as AxisQuestion).axis === 'SP')
+    .map(q => q.id)
+  const spScoreIds = [...spAxisIds, 'FT7', 'FT8']
+
+  let pAdditiveScore = 0
+  for (const id of spScoreIds) {
+    pAdditiveScore += spValueMap(answers[id] ?? -2)
+  }
+  axisScores.P = pAdditiveScore
+  axisScores.S = 18 - pAdditiveScore
 
   const lfWinner = axisScores.L > axisScores.F ? 'L' : 'F'
   const mbWinner = axisScores.M > axisScores.B ? 'M' : 'B'
   // Body タイプに Day バリアントは存在しない（LBDS/LBDP/FBDS/FBDP は無効）ため B+D → B+N に補正
   const dnWinner = axisScores.D > axisScores.N && mbWinner !== 'B' ? 'D' : 'N'
-  const spWinner = axisScores.P > axisScores.S ? 'P' : 'S'
+  const spWinner = pAdditiveScore >= 6 ? 'P' : 'S'
 
   const mainType = `${lfWinner}${mbWinner}${dnWinner}${spWinner}`
 
@@ -52,7 +74,7 @@ export function calculateResult(answers: Answers): DiagnosisResult {
     LF: Math.abs(axisScores.L - axisScores.F),
     MB: Math.abs(axisScores.M - axisScores.B),
     DN: Math.abs(axisScores.D - axisScores.N),
-    SP: Math.abs(axisScores.P - axisScores.S),
+    SP: Math.abs(pAdditiveScore - 6),  // 閾値6からの距離
   }
 
   // サブタイプ：最小マージングループ内の全有効候補を収集（同点時は複数サブタイプ表示）
@@ -86,8 +108,6 @@ export function calculateResult(answers: Answers): DiagnosisResult {
   const subTypes = subTypesFromPrimary.length > 0 ? subTypesFromPrimary : collectSubTypes(lfFallbackAxes)
 
   // スイッチャー判定
-  // 条件1: いずれかのサブタイプでLead/Followがメインと逆
-  // 条件2: LFバー差が10%以内（margin<=1 = 接戦）
   const isSwitcher = subTypes.some(s => s[0] !== mainType[0]) || axisMargins.LF <= 1
 
   // Fetishタグ：専用設問から判定
